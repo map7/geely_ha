@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Geely account",
+        "description": "Enter the email address of your Geely Overseas account and your two-letter country code. Next you'll be asked for a one-time code that Geely emails you.",
+        "data": {
+          "email": "Account email",
+          "country_code": "Country code"
+        }
+      },
+      "code": {
+        "title": "Enter your Geely email code",
+        "description": "Geely needs a one-time verification code emailed to **{email}**.\n\n1. [Open the code request page]({captcha_url}) in a new tab (the link is private to this setup and expires in 15 minutes).\n2. Solve the slider puzzle; Geely emails you a code.\n3. Enter that code below.\n\nYou can instead request a code from the Geely app's email login screen. Setting up takes 10-30 seconds while a certificate is issued for Home Assistant.",
+        "data": {
+          "otp": "Email code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Geely login expired",
+        "description": "The Geely login for **{email}** is no longer accepted, usually because another device signed in. Continue to request a new email code."
+      }
+    },
+    "error": {
+      "invalid_code": "Geely did not accept that code. Request a new one and try again.",
+      "no_vehicles": "No vehicles were found on this account.",
+      "cannot_connect": "Could not reach the Geely cloud. Try again shortly.",
+      "unknown": "Unexpected error. Check the Home Assistant log.",
+      "invalid_code_format": "Enter the numeric code from the Geely email."
+    },
+    "abort": {
+      "already_configured": "This Geely account is already configured.",
+      "reauth_successful": "Reconnected to Geely.",
+      "wrong_account": "That code belongs to a different Geely account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Geely options",
+        "data": {
+          "scan_minutes": "Status refresh interval"
+        },
+        "data_description": {
+          "scan_minutes": "How often to read the car's status from the Geely cloud."
+        }
+      }
+    }
+  }
+}
