@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-03A9F4?style=for-the-badge&logo=homeassistant&logoColor=white" alt="Home Assistant 2025.3+">
   <img src="https://img.shields.io/badge/IoT%20class-cloud%20polling-6E7781?style=for-the-badge" alt="Cloud polling">
   <img src="https://img.shields.io/badge/region-EU%20%7C%20NA%20%7C%20APAC-2E7D32?style=for-the-badge" alt="EU, NA and APAC">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge" alt="MIT license"></a>
 </p>
 
 ---
@@ -217,3 +218,5 @@ with its number plate blurred.
 
 <sub>This is a personal interoperability project. It is not affiliated with or
 endorsed by Geely. Use the remote commands responsibly.</sub>
+
+Released under the [MIT License](LICENSE).
