@@ -89,6 +89,14 @@ def build(name: str, *, temp: object = None, level: object = None) -> Command:
             return c("Vent windows", "RWS_2", "start", [{"key": "target", "value": "ventilate"}])
         case "windows_open":
             return c("Open windows", "RWS_2", "start", [{"key": "target", "value": "window"}])
+        case "sunroof_open":
+            return c("Open sunroof", "RWS_2", "start", [{"key": "target", "value": "sunroof"}])
+        case "sunroof_close":
+            return c("Close sunroof", "RWS_2", "stop", [{"key": "target", "value": "sunroof"}])
+        case "sunshade_open":
+            return c("Open sunshade", "RWS_2", "start", [{"key": "target", "value": "sunshade"}])
+        case "sunshade_close":
+            return c("Close sunshade", "RWS_2", "stop", [{"key": "target", "value": "sunshade"}])
         # charging
         case "charge_start":
             return c("Start charging", "RCS", "start",
@@ -104,6 +112,7 @@ NAMES = [
     "ac_on", "ac_off", "defrost_on", "defrost_off", "wheel_heat_on", "wheel_heat_off",
     "seat_heat_driver_on", "seat_heat_driver_off",
     "seat_heat_passenger_on", "seat_heat_passenger_off", "gclean",
-    "windows_close", "windows_vent", "windows_open",
+    "windows_close", "windows_vent", "windows_open", "sunroof_open", "sunroof_close",
+    "sunshade_open", "sunshade_close",
     "charge_start", "charge_stop",
 ]

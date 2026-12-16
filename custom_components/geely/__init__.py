@@ -6,7 +6,9 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from pathlib import Path
 
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, Platform
 from homeassistant.core import HomeAssistant
@@ -14,6 +16,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .api import ApiError, AuthError, GeelyClient, HttpError
 from .const import (
+    CAR_PICTURE_URL,
     CONF_CERTS,
     CONF_SCAN_MINUTES,
     CONF_TOKEN,
@@ -29,6 +32,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.COVER,
     Platform.DEVICE_TRACKER,
     Platform.LOCK,
     Platform.NUMBER,
@@ -63,7 +67,17 @@ def build_client(entry: ConfigEntry, vehicle: dict) -> GeelyClient:
     )
 
 
+async def _async_register_static(hass: HomeAssistant) -> None:
+    """Serve the small car picture used as the location marker (once)."""
+    if hass.data.get(CAR_PICTURE_URL):
+        return
+    hass.data[CAR_PICTURE_URL] = True
+    path = Path(__file__).parent / "static" / "car.jpg"
+    await hass.http.async_register_static_paths([StaticPathConfig(CAR_PICTURE_URL, str(path), True)])
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: GeelyConfigEntry) -> bool:
+    await _async_register_static(hass)
     interval = timedelta(minutes=entry.options.get(CONF_SCAN_MINUTES, DEFAULT_SCAN_MINUTES))
     runtime = GeelyRuntimeData()
     for vehicle in entry.data[CONF_VEHICLES]:

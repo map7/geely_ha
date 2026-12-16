@@ -29,3 +29,6 @@ HEARTBEAT_INTERVAL: Final = timedelta(minutes=15)
 FOLLOW_UP_POLLS: Final = (10, 40)
 
 CAPTCHA_URL: Final = "/api/geely/captcha/{token}"
+
+# Public-domain EX5 photo (plate blurred) used as the map marker.
+CAR_PICTURE_URL: Final = "/geely_static/car.jpg"

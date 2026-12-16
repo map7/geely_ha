@@ -1,0 +1,500 @@
+# Example Geely dashboard view (Home Assistant sections view).
+# Paste it as a new view: Edit dashboard > three dots > Raw configuration editor,
+# then add it under `views:`. Replace `my_geely` with your car's entity prefix
+# (Settings > Devices & services > Geely > your car shows the entity IDs).
+- title: Geely
+  path: geely
+  icon: "mdi:car-electric"
+  type: sections
+  max_columns: 4
+  dense_section_placement: true
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: My Geely EX5
+          icon: "mdi:car-electric"
+          heading_style: title
+          badges:
+            - type: entity
+              entity: sensor.my_geely_last_update
+              show_state: true
+              show_icon: true
+        - type: tile
+          entity: sensor.my_geely_battery
+          name: Battery
+          grid_options:
+            columns: 6
+          color: green
+        - type: tile
+          entity: sensor.my_geely_range
+          name: Range
+          grid_options:
+            columns: 6
+          icon: "mdi:map-marker-distance"
+          color: blue
+        - type: tile
+          entity: lock.my_geely_doors
+          name: Doors
+          grid_options:
+            columns: 6
+          color: green
+          tap_action:
+            action: toggle
+            confirmation:
+              text: "Lock or unlock the car? Unlocked, anyone at the car can open it."
+          icon_tap_action:
+            action: toggle
+            confirmation:
+              text: "Lock or unlock the car? Unlocked, anyone at the car can open it."
+        - type: tile
+          entity: binary_sensor.my_geely_anything_open
+          name: "Doors, boot & bonnet"
+          grid_options:
+            columns: 6
+        - type: heading
+          heading: Charging
+          icon: "mdi:ev-station"
+          heading_style: title
+          badges: []
+        - type: tile
+          entity: sensor.my_geely_charger
+          name: Charger
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_charge_power
+          name: Power
+          grid_options:
+            columns: 6
+          color: amber
+        - type: tile
+          entity: sensor.my_geely_time_to_full
+          name: Time to full
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_charge_finish
+          name: Finishes
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: switch.my_geely_charging
+          name: Charging
+          grid_options:
+            columns: 12
+          features:
+            - type: toggle
+          features_position: inline
+          color: green
+        - type: tile
+          entity: binary_sensor.my_geely_charge_schedule
+          name: Schedule
+          grid_options:
+            columns: 4
+          color: green
+        - type: tile
+          entity: sensor.my_geely_charge_schedule_start
+          name: From
+          grid_options:
+            columns: 4
+        - type: tile
+          entity: sensor.my_geely_charge_schedule_end
+          name: To
+          grid_options:
+            columns: 4
+        - type: history-graph
+          hours_to_show: 72
+          grid_options:
+            columns: 12
+            rows: 2
+          entities:
+            - entity: sensor.my_geely_battery
+              name: "Battery, last 3 days"
+    - type: grid
+      cards:
+        - type: heading
+          heading: Climate
+          icon: "mdi:air-conditioner"
+          heading_style: title
+          badges:
+            - type: entity
+              entity: sensor.my_geely_interior_temperature
+              show_state: true
+              show_icon: true
+            - type: entity
+              entity: sensor.my_geely_exterior_temperature
+              show_state: true
+              show_icon: true
+        - type: tile
+          entity: switch.my_geely_air_conditioning
+          name: Air conditioning
+          grid_options:
+            columns: 12
+          features:
+            - type: toggle
+          features_position: inline
+          color: blue
+        - type: tile
+          entity: number.my_geely_ac_temperature
+          name: AC temperature
+          grid_options:
+            columns: 12
+          features:
+            - type: numeric-input
+              style: buttons
+          features_position: inline
+          hide_state: true
+        - type: tile
+          entity: switch.my_geely_defrost
+          name: Defrost
+          grid_options:
+            columns: 12
+          features:
+            - type: toggle
+          features_position: inline
+          color: blue
+        - type: tile
+          entity: switch.my_geely_steering_wheel_heat
+          name: Steering wheel heat
+          grid_options:
+            columns: 12
+          features:
+            - type: toggle
+          features_position: inline
+          color: deep-orange
+        - type: tile
+          entity: select.my_geely_driver_seat_heat
+          name: Driver seat heat
+          grid_options:
+            columns: 12
+          features:
+            - type: select-options
+          features_position: inline
+          color: deep-orange
+          hide_state: true
+        - type: tile
+          entity: select.my_geely_passenger_seat_heat
+          name: Passenger seat heat
+          grid_options:
+            columns: 12
+          features:
+            - type: select-options
+          features_position: inline
+          color: deep-orange
+          hide_state: true
+        - type: tile
+          entity: cover.my_geely_sunshade
+          name: Sunshade
+          grid_options:
+            columns: 12
+          features:
+            - type: cover-open-close
+          features_position: inline
+          color: blue
+        - type: tile
+          entity: button.my_geely_g_clean
+          name: G-Clean
+          grid_options:
+            columns: 12
+          icon: "mdi:air-purifier"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_g_clean
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_g_clean
+    - type: grid
+      cards:
+        - type: heading
+          heading: "Doors & windows"
+          icon: "mdi:car-door"
+          heading_style: title
+          badges: []
+        - type: tile
+          entity: binary_sensor.my_geely_driver_door
+          name: Driver
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_passenger_door
+          name: Passenger
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_rear_left_door
+          name: Rear left
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_rear_right_door
+          name: Rear right
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_boot
+          name: Boot
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_bonnet
+          name: Bonnet
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_windows
+          name: Windows
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: cover.my_geely_sunroof
+          name: Sunroof
+          grid_options:
+            columns: 6
+          color: blue
+          tap_action:
+            action: toggle
+            confirmation:
+              text: "Open or close the sunroof? Open, rain can get in and anyone at the car can reach in."
+          icon_tap_action:
+            action: toggle
+            confirmation:
+              text: "Open or close the sunroof? Open, rain can get in and anyone at the car can reach in."
+        - type: tile
+          entity: button.my_geely_close_windows
+          name: Close
+          grid_options:
+            columns: 4
+          icon: "mdi:window-closed-variant"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_close_windows
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_close_windows
+        - type: tile
+          entity: button.my_geely_vent_windows
+          name: Vent
+          grid_options:
+            columns: 4
+          icon: "mdi:window-open-variant"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_vent_windows
+            confirmation:
+              text: "Open the windows a crack to vent? The car is less secure while they're open."
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_vent_windows
+            confirmation:
+              text: "Open the windows a crack to vent? The car is less secure while they're open."
+        - type: tile
+          entity: button.my_geely_open_windows
+          name: Open
+          grid_options:
+            columns: 4
+          icon: "mdi:window-open"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_open_windows
+            confirmation:
+              text: "Open all windows fully? Anyone at the car can reach in, and rain can get in."
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_open_windows
+            confirmation:
+              text: "Open all windows fully? Anyone at the car can reach in, and rain can get in."
+        - type: heading
+          heading: Health
+          icon: "mdi:car-wrench"
+          heading_style: title
+          badges:
+            - type: entity
+              entity: binary_sensor.my_geely_service_due
+              show_state: true
+              show_icon: true
+            - type: entity
+              entity: binary_sensor.my_geely_tyre_pressure_warning
+              show_state: true
+              show_icon: true
+        - type: tile
+          entity: sensor.my_geely_odometer
+          name: Odometer
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: binary_sensor.my_geely_ignition
+          name: Ignition
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_12v_battery
+          name: 12V battery
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_12v_battery_voltage
+          name: 12V voltage
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_tyre_front_left
+          name: Tyre front left
+          grid_options:
+            columns: 6
+          icon: "mdi:tire"
+        - type: tile
+          entity: sensor.my_geely_tyre_front_right
+          name: Tyre front right
+          grid_options:
+            columns: 6
+          icon: "mdi:tire"
+        - type: tile
+          entity: sensor.my_geely_tyre_rear_left
+          name: Tyre rear left
+          grid_options:
+            columns: 6
+          icon: "mdi:tire"
+        - type: tile
+          entity: sensor.my_geely_tyre_rear_right
+          name: Tyre rear right
+          grid_options:
+            columns: 6
+          icon: "mdi:tire"
+        - type: tile
+          entity: binary_sensor.my_geely_park_brake
+          name: Park brake
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: button.my_geely_refresh
+          name: Refresh now
+          grid_options:
+            columns: 6
+          icon: "mdi:refresh"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_refresh
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_refresh
+    - type: grid
+      cards:
+        - type: heading
+          heading: Location
+          icon: "mdi:map-marker"
+          heading_style: title
+          badges: []
+        - type: map
+          entities:
+            - entity: device_tracker.my_geely_location
+          hours_to_show: 24
+          default_zoom: 15
+          theme_mode: auto
+          grid_options:
+            columns: 12
+            rows: 6
+        - type: tile
+          entity: button.my_geely_horn_and_lights
+          name: "Horn & lights"
+          grid_options:
+            columns: 6
+          icon: "mdi:car-light-alert"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_horn_and_lights
+            confirmation:
+              text: "Sound the horn and flash the lights?"
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_horn_and_lights
+            confirmation:
+              text: "Sound the horn and flash the lights?"
+        - type: tile
+          entity: button.my_geely_unlock_boot
+          name: Unlock boot
+          grid_options:
+            columns: 6
+          icon: "mdi:car-back"
+          hide_state: true
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_unlock_boot
+            confirmation:
+              text: "Unlock the boot? Anyone at the car can then open it."
+          icon_tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.my_geely_unlock_boot
+            confirmation:
+              text: "Unlock the boot? Anyone at the car can then open it."
+        - type: heading
+          heading: "Service & efficiency"
+          icon: "mdi:wrench-clock"
+          heading_style: title
+          badges: []
+        - type: tile
+          entity: sensor.my_geely_service_due_in
+          name: Service in
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_service_due_in_distance
+          name: Service in
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_average_consumption
+          name: Average use
+          grid_options:
+            columns: 6
+          icon: "mdi:lightning-bolt"
+        - type: tile
+          entity: sensor.my_geely_trip_consumption
+          name: Trip use
+          grid_options:
+            columns: 6
+          icon: "mdi:lightning-bolt-outline"
+        - type: tile
+          entity: sensor.my_geely_trip_a
+          name: Trip A
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.my_geely_trip_b
+          name: Trip B
+          grid_options:
+            columns: 6

@@ -71,6 +71,22 @@ BINARY_SENSORS: tuple[GeelyBinaryDescription, ...] = (
         icon="mdi:car-key", value_fn=lambda s: s.get("engine_on"),
     ),
     GeelyBinaryDescription(
+        key="service_due", name="Service due", device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=lambda s: s.get("service_due"),
+    ),
+    GeelyBinaryDescription(
+        key="tyre_pressure_warning", name="Tyre pressure warning",
+        device_class=BinarySensorDeviceClass.PROBLEM, value_fn=lambda s: s.get("tyre_pressure_warning"),
+    ),
+    GeelyBinaryDescription(
+        key="tyre_temp_warning", name="Tyre temperature warning",
+        device_class=BinarySensorDeviceClass.PROBLEM, value_fn=lambda s: s.get("tyre_temp_warning"),
+    ),
+    GeelyBinaryDescription(
+        key="charge_schedule", name="Charge schedule", icon="mdi:calendar-clock",
+        value_fn=lambda s: (s.get("charge_schedule") or {}).get("active"),
+    ),
+    GeelyBinaryDescription(
         key="park_brake", name="Park brake", icon="mdi:car-brake-parking",
         value_fn=lambda s: s.get("park_brake"),
     ),

@@ -14,6 +14,9 @@ EV = (*ADD, "electricVehicleStatus")
 MAINT = (*ADD, "maintenanceStatus")
 SAFE = (*ADD, "drivingSafetyStatus")
 CLIM = (*ADD, "climateStatus")
+RUN = (*ADD, "runningStatus")
+TYRES = {"front_left": "Driver", "front_right": "Passenger",
+         "rear_left": "DriverRear", "rear_right": "PassengerRear"}
 WINDOW_POSITIONS = ("winPosDriver", "winPosPassenger", "winPosDriverRear", "winPosPassengerRear")
 
 CONNECTION_LABELS = {"0": "Disconnected", "1": "Plugged in", "2": "Plugged in", "3": "Charging"}
@@ -165,6 +168,64 @@ class VehicleStatus:
             "rear_right": _num(self._walk(MAINT, "tyreStatusPassengerRear")),
         }
 
+    @property
+    def tyre_temps(self) -> dict[str, float | None]:
+        return {pos: _num(self._walk(MAINT, f"tyreTemp{k}")) for pos, k in TYRES.items()}
+
+    def _any_flag(self, prefix: str) -> bool | None:
+        vals = [self._walk(MAINT, f"{prefix}{k}") for k in TYRES.values()]
+        vals = [_s(v) for v in vals if v is not None and v != ""]
+        return None if not vals else any(v not in ("0", "false") for v in vals)
+
+    @property
+    def tyre_pressure_warning(self) -> bool | None:
+        return self._any_flag("tyrePreWarning")
+
+    @property
+    def tyre_temp_warning(self) -> bool | None:
+        return self._any_flag("tyreTempWarning")
+
+    # service / trips
+    @property
+    def days_to_service(self) -> int | None:
+        return _int(self._walk(MAINT, "daysToService"))
+
+    @property
+    def distance_to_service_km(self) -> int | None:
+        return _int(self._walk(MAINT, "distanceToService"))
+
+    @property
+    def service_due(self) -> bool | None:
+        flag = self._walk(MAINT, "serviceWarningStatus")
+        days, dist = self.days_to_service, self.distance_to_service_km
+        if flag is None and days is None and dist is None:
+            return None
+        return (_s(flag) not in ("", "0", "false")
+                or (days is not None and days <= 0)
+                or (dist is not None and dist <= 0))
+
+    @property
+    def avg_consumption(self) -> float | None:
+        """kWh/100 km."""
+        return _num(self._walk(EV, "averPowerConsumption"))
+
+    @property
+    def trip_consumption(self) -> float | None:
+        """kWh/100 km over the current trip."""
+        return _num(self._walk(EV, "averTraPowerConsumption"))
+
+    @property
+    def trip_meter_1(self) -> float | None:
+        return _num(self._walk(RUN, "tripMeter1"))
+
+    @property
+    def trip_meter_2(self) -> float | None:
+        return _num(self._walk(RUN, "tripMeter2"))
+
+    @property
+    def avg_speed(self) -> float | None:
+        return _num(self._walk(RUN, "avgSpeed"))
+
     # climate / windows
     @property
     def interior_temp(self) -> float | None:
@@ -190,6 +251,29 @@ class VehicleStatus:
     @property
     def windows_open(self) -> bool:
         return any((_num(self._walk(CLIM, k)) or 0) > 0 for k in WINDOW_POSITIONS)
+
+    @property
+    def sunroof_open(self) -> bool | None:
+        """sunroofOpenStatus: 1 closed, 2 open. Cars without an opening roof
+        send 1 with sunroofOpenStatusValidity false, so that reads unknown."""
+        if str(self._walk(CLIM, "sunroofOpenStatusValidity")).lower() in ("false", "0"):
+            return None
+        status = _s(self._walk(CLIM, "sunroofOpenStatus"))
+        pos = _num(self._walk(CLIM, "sunroofPos"))
+        if status == "2" or (pos is not None and pos > 0):
+            return True
+        if status == "1":
+            return False
+        return None
+
+    @property
+    def sunshade_open(self) -> bool | None:
+        """curtainOpenStatus: 1 closed, 2 open."""
+        status = _s(self._walk(CLIM, "curtainOpenStatus"))
+        pos = _num(self._walk(CLIM, "curtainPos"))
+        if status == "2" or (pos is not None and pos > 0):
+            return True
+        return False if status == "1" else None
 
     @property
     def engine_on(self) -> bool:
@@ -247,6 +331,31 @@ class VehicleStatus:
             "odometer_km", "aux_battery_percent", "aux_battery_voltage", "tyre_pressures",
             "engine_on", "park_brake", "doors", "trunk", "hood_open", "any_open",
             "all_locked", "position", "interior_temp", "exterior_temp", "ac_on",
-            "defrost_on", "wheel_heat_on", "windows_open",
+            "defrost_on", "wheel_heat_on", "windows_open", "sunroof_open",
+            "sunshade_open", "tyre_temps", "tyre_pressure_warning", "tyre_temp_warning",
+            "days_to_service", "distance_to_service_km", "service_due", "avg_consumption",
+            "trip_consumption", "trip_meter_1", "trip_meter_2", "avg_speed",
         )
         return {k: getattr(self, k) for k in keys}
+
+
+def parse_charge_schedule(response: Any) -> dict[str, Any] | None:
+    """The scheduled-charging window (bizType=6): on/off and HH:MM start/end."""
+    data = response.get("data") if isinstance(response, dict) else None
+    if not isinstance(data, dict) or not data:
+        return None
+
+    def hhmm(v: Any) -> str | None:
+        try:
+            h, m = str(v).split(":")[:2]
+            return f"{int(h):02d}:{int(m):02d}"
+        except ValueError:
+            return None
+
+    active = any(str(data.get(k)).lower() == "true" for k in ("bcCycleActive", "bcTempActive"))
+    return {
+        "active": active,
+        "repeating": str(data.get("bcCycleActive")).lower() == "true",
+        "start": hhmm(data.get("rbcStartTime")),
+        "end": hhmm(data.get("rbcEndTime")),
+    }

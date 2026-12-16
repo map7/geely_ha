@@ -14,7 +14,15 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import ApiError, AuthError, ControlError, GeelyClient, HttpError, VehicleStatus
+from .api import (
+    ApiError,
+    AuthError,
+    ControlError,
+    GeelyClient,
+    HttpError,
+    VehicleStatus,
+)
+from .api.vehicle_status import parse_charge_schedule
 from .const import DOMAIN, FOLLOW_UP_POLLS, MANUFACTURER
 
 _LOGGER = logging.getLogger(__name__)
@@ -76,7 +84,17 @@ class GeelyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         data = status.to_dict()
         data["captured_at"] = dt_util.utcnow()
+        data["charge_schedule"] = await self._async_charge_schedule()
         return data
+
+    async def _async_charge_schedule(self) -> dict[str, Any] | None:
+        """Best effort: a failure here should not fail the whole update."""
+        try:
+            resp = await self.hass.async_add_executor_job(self.client.scheduled_charging)
+        except (AuthError, ApiError, HttpError) as err:
+            _LOGGER.debug("%s: charge schedule unavailable: %s", self.vin, err)
+            return (self.data or {}).get("charge_schedule")
+        return parse_charge_schedule(resp)
 
     async def async_send(self, name: str, **kwargs: Any) -> None:
         """Send a remote command, then re-read the status a few times."""

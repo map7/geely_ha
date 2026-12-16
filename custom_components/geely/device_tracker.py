@@ -10,6 +10,7 @@ from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import GeelyConfigEntry
+from .const import CAR_PICTURE_URL
 from .entity import GeelyEntity
 
 LOCATION = EntityDescription(key="location", name="Location", icon="mdi:car")
@@ -25,6 +26,7 @@ async def async_setup_entry(
 
 class GeelyTracker(GeelyEntity, TrackerEntity):
     _attr_source_type = SourceType.GPS
+    _attr_entity_picture = CAR_PICTURE_URL
 
     @property
     def _pos(self) -> dict[str, Any]:

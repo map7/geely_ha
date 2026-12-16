@@ -1,13 +1,13 @@
 {
   "domain": "geely",
   "name": "Geely",
-  "codeowners": [],
+  "codeowners": ["@map7"],
   "config_flow": true,
   "dependencies": ["http"],
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/map7/geely_ha",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/",
+  "issue_tracker": "https://github.com/map7/geely_ha/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
